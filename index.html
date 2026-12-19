@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>タイ語くもんドリル</title>
+  <!-- iPhone ホーム画面アプリ化（PWA）設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="タイ語ドリル">
+  <meta name="theme-color" content="#0284c7">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%230284c7'/><text x='90' y='118' font-size='88' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>ก</text></svg>">
+  <!-- 教科書系タイ文字フォント -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+Thai+Looped:wght@400;500;600&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-light: #e0f2fe;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --mid: #2563eb;
+      --high: #dc2626;
+      --low: #16a34a;
+      --ok: #16a34a;
+      --ng: #dc2626;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+    }
+    .thai {
+      font-family: 'Noto Sans Thai Looped', 'Sarabun', sans-serif;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    .app {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 14px;
+      padding-top: max(12px, env(safe-area-inset-top));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(2,132,199,0.2);
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .btn-back {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: #fff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .logo {
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn-audio-diag {
+      position: relative;
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .warn-dot {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #ef4444;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #fff;
+    }
+    .mode-switch {
+      display: flex;
+      background: rgba(0,0,0,0.18);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255,255,255,0.85);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mode-btn.active {
+      background: #fff;
+      color: var(--primary-dark);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    }
+    main {
+      flex: 1;
+      padding: 14px;
+      padding-bottom: max(24px, env(safe-area-inset-bottom));
+    }
+    .hidden { display: none !important; }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.05);
+      border: 1px solid var(--border);
+    }
+    /* ホーム画面 */
+    .roadmap-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .progress-bar {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0ea5e9, #10b981);
+      width: 0%;
+      transition: width 0.3s;
+    }
+    .mode-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .mode-icon {
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    .stage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .stage-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s;
+      text-align: left;
+      width: 100%;
+    }
+    .stage-card:active { transform: scale(0.985); }
+    .stage-card.cleared { border-color: #86efac; background: #f0fdf4; }
+    .stage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .stage-badge {
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .stage-period {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .stage-name {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 4px 0;
+      color: var(--text);
+    }
+    .stage-desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .stage-stamp {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ok);
+      margin-top: 6px;
+    }
+    /* クイズ画面 */
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .retry-badge {
+      background: #fef3c7;
+      color: #b45309;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .audio-warn-bar {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .audio-warn-bar button {
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .q-box {
+      text-align: center;
+      padding: 20px 14px;
+    }
+    .q-type {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .q-prompt {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    .q-thai-big {
+      font-size: 38px;
+      margin: 10px 0;
+      color: var(--text);
+      letter-spacing: 1px;
+    }
+    .audio-controls {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .btn-play {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-play-slow {
+      background: #fff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-hint {
+      background: #f8fafc;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .hint-text {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--primary-dark);
+      font-weight: 700;
+      background: var(--primary-light);
+      padding: 8px 12px;
+      border-radius: 10px;
+      display: inline-block;
+    }
+    .seg-box {
+      margin-top: 10px;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      text-align: left;
+    }
+    .seg-thai {
+      font-size: 22px;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+    /* 選択肢 */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .options-grid.single-col {
+      grid-template-columns: 1fr;
+    }
+    .opt-btn {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.12s;
+      min-height: 76px;
+    }
+    .opt-btn:active { transform: scale(0.97); }
+    .opt-btn.correct { border-color: var(--ok); background: #dcfce7; }
+    .opt-btn.wrong { border-color: var(--ng); background: #fee2e2; }
+    .opt-thai { font-size: 46px; line-height: 1.25; }
+    .opt-text { font-size: 15px; font-weight: 700; color: var(--text); }
+    .cls-mid { color: var(--mid); }
+    .cls-high { color: var(--high); }
+    .cls-low { color: var(--low); }
+    .cls-tag {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .tag-mid { background: #dbeafe; color: #1d4ed8; }
+    .tag-high { background: #fee2e2; color: #b91c1c; }
+    .tag-low { background: #dcfce7; color: #15803d; }
+    /* 組み立て・語順パズル */
+    .puzzle-slots {
+      min-height: 58px;
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .puzzle-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .chip {
+      background: #fff;
+      border: 1.5px solid var(--primary);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 22px;
+      cursor: pointer;
+    }
+    .chip.used { opacity: 0.3; pointer-events: none; }
+    .puzzle-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-sub {
+      background: #e2e8f0;
+      color: var(--text);
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    /* フィードバック */
+    .feedback {
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+      text-align: center;
+    }
+    .feedback.ok { background: #f0fdf4; border: 1.5px solid #86efac; }
+    .feedback.ng { background: #fef2f2; border: 1.5px solid #fca5a5; }
+    .fb-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .fb-thai { font-size: 40px; margin: 4px 0; }
+    .fb-desc { font-size: 13px; color: #334155; line-height: 1.5; }
+    /* スピーキング */
+    .speak-box {
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+      text-align: center;
+    }
+    .btn-mic {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin: 8px 0;
+    }
+    .btn-mic.listening { animation: pulse 1s infinite; }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    /* 結果画面 */
+    .result-box {
+      text-align: center;
+      padding: 28px 16px;
+    }
+    .stamp-100 {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 5px solid #ef4444;
+      color: #ef4444;
+      font-weight: 700;
+      transform: rotate(-8deg);
+      margin-bottom: 16px;
+    }
+    .stamp-100 span:first-child { font-size: 36px; line-height: 1; }
+    .stamp-100 span:last-child { font-size: 13px; margin-top: 4px; }
+    /* モーダル */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 18px;
+      max-width: 420px;
+      width: 100%;
+      max-height: 85dvh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+    .modal h3 { margin: 0 0 10px; font-size: 16px; }
+    .diag-res {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12.5px;
+      margin: 8px 0;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="header-left">
+      <button id="btn-back" class="btn-back hidden" onclick="goHome()">← 戻る</button>
+      <div class="logo">TH タイ語くもんドリル</div>
+    </div>
+    <div class="header-right">
+      <button class="btn-audio-diag" onclick="openDiag()" title="音声診断">
+        🔊<span id="warn-dot" class="warn-dot">!</span>
+      </button>
+      <div class="mode-switch">
+        <button id="btn-mode-commute" class="mode-btn active" onclick="setMode('commute')">🚃 移動</button>
+        <button id="btn-mode-home" class="mode-btn" onclick="setMode('home')">🏠 おうち</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ホーム画面 -->
+    <section id="view-home">
+      <div class="card">
+        <div class="roadmap-title">
+          <span>🎯 2027年春 タイ語検定4級 合格ロードマップ</span>
+          <span id="progress-label">0 / 6 クリア</span>
+        </div>
+        <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+        <div class="mode-info" id="mode-desc"></div>
+      </div>
+      <div class="stage-list" id="stage-list"></div>
+    </section>
+
+    <!-- クイズ画面 -->
+    <section id="view-quiz" class="hidden">
+      <div class="quiz-meta">
+        <span id="quiz-stage-label"></span>
+        <span id="quiz-count-label"></span>
+      </div>
+      <div id="audio-warn-bar" class="audio-warn-bar hidden">
+        <span>🔇 タイ語音声が鳴らない環境です</span>
+        <button onclick="openDiag()">診断を見る</button>
+      </div>
+
+      <div class="card q-box">
+        <div id="q-type" class="q-type"></div>
+        <div id="q-prompt" class="q-prompt"></div>
+        <div id="q-thai-big" class="q-thai-big thai hidden"></div>
+
+        <div class="audio-controls">
+          <button class="btn-play" onclick="playCurrent(0.9)">🔊 もう一度 (0.9x)</button>
+          <button class="btn-play-slow" onclick="playCurrent(0.65)">🐢 ゆっくり (0.65x)</button>
+        </div>
+        <div>
+          <button class="btn-hint" onclick="toggleHint()">👀 カタカナ読みヒントを見る</button>
+          <button id="btn-seg" class="btn-hint hidden" onclick="toggleSeg()">✂️ 単語の区切りを表示</button>
+        </div>
+        <div id="hint-text" class="hint-text hidden"></div>
+        <div id="seg-box" class="seg-box hidden"></div>
+      </div>
+
+      <div id="answer-area"></div>
+
+      <div id="feedback" class="feedback hidden"></div>
+
+      <div id="speak-box" class="speak-box hidden">
+        <div style="font-size:13px;font-weight:700;margin-bottom:4px;">🏠 おうちモード：声に出してみよう！</div>
+        <div id="speak-target" class="thai" style="font-size:28px;color:var(--primary-dark);"></div>
+        <div id="speak-kana" style="font-size:12px;color:var(--muted);margin-bottom:6px;"></div>
+        <button id="btn-mic" class="btn-mic" onclick="startSpeak()">🎤 マイクで発音チェック</button>
+        <div id="speak-status" style="font-size:12px;color:var(--muted);margin-bottom:8px;"></div>
+        <button class="btn-sub" style="width:100%;" onclick="nextQuestion()">声に出した！次へ進む →</button>
+      </div>
+
+      <div id="next-box" class="hidden" style="margin-top:12px;">
+        <button class="btn-primary" onclick="nextQuestion()">次へ進む →</button>
+      </div>
+    </section>
+
+    <!-- 結果画面 -->
+    <section id="view-result" class="hidden">
+      <div class="card result-box">
+        <div class="stamp-100">
+          <span>100点</span>
+          <span>たいへんよくできました</span>
+        </div>
+        <h2 style="margin:0 0 8px;font-size:18px;">ステージクリア！</h2>
+        <p id="result-stats" style="font-size:13px;color:var(--muted);margin:0 0 20px;"></p>
+        <button class="btn-primary" onclick="goHome()">ホームへ戻る</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 音声診断モーダル -->
+<div id="modal-diag" class="modal-bg hidden" onclick="if(event.target===this)closeDiag()">
+  <div class="modal">
+    <h3>🔊 音声診断＆トラブル解決</h3>
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px;">音が出ない原因を切り分けます。</p>
+    <div style="display:flex;gap:8px;margin-bottom:8px;">
+      <button class="btn-sub" style="flex:1;" onclick="testBeep()">① 効果音テスト</button>
+      <button class="btn-primary" style="flex:1;padding:10px;" onclick="testThaiVoice()">② タイ語読み上げ</button>
+    </div>
+    <div id="diag-res" class="diag-res">上のボタンを押してテストしてください。</div>
+    <div style="font-size:12px;color:#334155;line-height:1.6;margin-top:10px;">
+      <strong>音が出ないときの対処法：</strong><br>
+      ・<strong>iPhone：</strong>消音スイッチをOFFにし、「設定＞アクセシビリティ＞読み上げコンテンツ＞声＞タイ語」をダウンロード<br>
+      ・<strong>Android：</strong>「設定＞システム＞言語＞テキスト読み上げ」からタイ語データを追加
+    </div>
+    <button class="btn-sub" style="width:100%;margin-top:12px;" onclick="closeDiag()">閉じる</button>
+  </div>
+</div>
+
+<script>
+const STAGES = [
+  {
+    id: 1, period: "12〜1月", name: "Stage 1：中子音3つ＋基本母音",
+    desc: "まずは ก・ต・ป と า だけで「聴く・選ぶ・組み立てる」",
+    questions: [
+      { type:"choice", label:"🔊 聴いて選ぶ", prompt:"この音のタイ文字はどれ？", audio:"กอ", kana:"ゴー（中子音）", answer:"ก",
+        options:[{t:"ก",c:"mid"},{t:"ต",c:"mid"},{t:"ป",c:"mid"},{t:"า",c:""}], note:"ก（ゴー）：くちばしのように尖った形。中子音。" },
+      { type:"choice", label:"🔊 聴いて選ぶ", prompt:"この音のタイ文字はどれ？", audio:"ตอ", kana:"トー（中子音）", answer:"ต",
+        options:[{t:"ก",c:"mid"},{t:"ต",c:"mid"},{t:"ป",c:"mid"},{t:"า",c:""}], note:"ต（トー）：頭の上にくぼみ（切り込み）がある。" },
+      { type:"choice", label:"🔊 聴いて選ぶ", prompt:"この音のタイ文字はどれ？", audio:"ปอ", kana:"ポー（中子音）", answer:"ป",
+        options:[{t:"ก",c:"mid"},{t:"ต",c:"mid"},{t:"ป",c:"mid"},{t:"า",c:""}], note:"ป（ポー）：右側の棒が上に長く突き出ている。" },
+      { type:"choice", label:"🔊 単語を聴く", prompt:"「カラス（ガー）」はどれ？", audio:"กา", kana:"ガー（平声）", answer:"กา",
+        options:[{t:"กา",c:"mid"},{t:"ตา",c:"mid"},{t:"ปา",c:"mid"},{t:"อา",c:"mid"}], note:"ก + า = กา（ガー：カラス／やかん）" },
+      { type:"choice", label:"🔊 単語を聴く", prompt:"「目（ター）」はどれ？", audio:"ตา", kana:"ター（平声）", answer:"ตา",
+        options:[{t:"กา",c:"mid"},{t:"ตา",c:"mid"},{t:"ปา",c:"mid"},{t:"ดา",c:"mid"}], note:"ต + า = ตา（ター：目／母方の祖父）" },
+      { type:"choice", label:"🔊 単語を聴く", prompt:"「投げる（パー）」はどれ？", audio:"ปา", kana:"パー（平声）", answer:"ปา",
+        options:[{t:"กา",c:"mid"},{t:"ตา",c:"mid"},{t:"ปา",c:"mid"},{t:"บา",c:"mid"}], note:"ป + า = ปา（パー：投げる）" },
+      { type:"puzzle", label:"🧩 文字組み立て", prompt:"音を聴いて「ガー（カラス）」を組み立てよう", audio:"กา", kana:"ガー", answer:["ก","า"], pool:["ก","ต","ป","า"], note:"子音 ก の右に母音 า を置きます。" },
+      { type:"puzzle", label:"🧩 文字組み立て", prompt:"音を聴いて「ター（目）」を組み立てよう", audio:"ตา", kana:"ター", answer:["ต","า"], pool:["ก","ต","ป","า"], note:"子音 ต の右に母音 า を置きます。" },
+      { type:"puzzle", label:"🧩 文字組み立て", prompt:"音を聴いて「パー（投げる）」を組み立てよう", audio:"ปา", kana:"パー", answer:["ป","า"], pool:["ก","ต","ป","า"], note:"子音 ป の右に母音 า を置きます。" },
+      { type:"choice", label:"🔊 総仕上げ", prompt:"「目（ター）」はどれ？", audio:"ตา", kana:"ター", answer:"ตา",
+        options:[{t:"ตา",c:"mid"},{t:"กา",c:"mid"},{t:"ปา",c:"mid"},{t:"มา",c:"low"}], note:"中子音＋長母音 า はすべて平坦な「平声」になります。" }
+    ]
+  },
+  {
+    id: 2, period: "1〜2月", name: "Stage 2：そっくり文字・瞬発2択",
+    desc: "初心者が迷う紛らわしいペアを丸の位置や切り込みで瞬時に判別",
+    questions: [
+      { type:"choice", label:"⚡ そっくり2択", prompt:"「ドー（中子音）」はどっち？", audio:"ดอ", kana:"ドー", answer:"ด",
+        options:[{t:"ต",c:"mid"},{t:"ด",c:"mid"}], note:"ด は頭が丸くスムーズ。ต は頭に切り込みがあります。" },
+      { type:"choice", label:"⚡ そっくり2択", prompt:"「トー（中子音）」はどっち？", audio:"ตอ", kana:"トー", answer:"ต",
+        options:[{t:"ต",c:"mid"},{t:"ด",c:"mid"}], note:"ต は頭に切り込み（くぼみ）がある方！" },
+      { type:"choice", label:"⚡ そっくり2択", prompt:"「ボー（中子音）」はどっち？", audio:"บอ", kana:"ボー", answer:"บ",
+        options:[{t:"บ",c:"mid"},{t:"ป",c:"mid"}], note:"บ は右の棒が短い。ป は右の棒が上に突き抜けます。" },
+      { type:"choice", label:"⚡ そっくり2択", prompt:"「ポー（中子音）」はどっち？", audio:"ปอ", kana:"ポー", answer:"ป",
+        options:[{t:"บ",c:"mid"},{t:"ป",c:"mid"}], note:"ป（ポー）は右の棒が長い方！" },
+      { type:"choice", label:"⚡ そっくり2択", prompt:"「コー（高子音）」はどっち？", audio:"ขอ", kana:"コー（上昇）", answer:"ข",
+        options:[{t:"ข",c:"high"},{t:"ช",c:"low"}], note:"ข は右上にしっぽなし。ช は右上にしっぽが伸びます。" },
+      { type:"choice", label:"⚡ そっくり2択", prompt:"「チョー（低子音）」はどっち？", audio:"ชอ", kana:"チョー", answer:"ช",
+        options:[{t:"ข",c:"high"},{t:"ช",c:"low"}], note:"ช は右上にぴょんと伸びるしっぽがあります。" },
+      { type:"choice", label:"⚡ そっくり2択", prompt:"「ポー（高子音・息あり）」はどっち？", audio:"ผอ", kana:"ポー（上昇）", answer:"ผ",
+        options:[{t:"ผ",c:"high"},{t:"พ",c:"low"}], note:"丸が「内側」にあるのが高子音の ผ です。" },
+      { type:"choice", label:"⚡ そっくり2択", prompt:"「ポー（低子音・息あり）」はどっち？", audio:"พอ", kana:"ポー", answer:"พ",
+        options:[{t:"ผ",c:"high"},{t:"พ",c:"low"}], note:"丸が「外側」にあるのが低子音の พ です。" },
+      { type:"choice", label:"⚡ そっくり2択", prompt:"「モー（低子音）」はどっち？", audio:"มอ", kana:"モー", answer:"ม",
+        options:[{t:"ม",c:"low"},{t:"น",c:"low"}], note:"ม は左下に丸、น は右下に丸があります。" },
+      { type:"choice", label:"⚡ そっくり2択", prompt:"「ノー（低子音）」はどっち？", audio:"นอ", kana:"ノー", answer:"น",
+        options:[{t:"ม",c:"low"},{t:"น",c:"low"}], note:"น（ノー）は右下に丸がある方！" }
+    ]
+  },
+  {
+    id: 3, period: "2〜3月", name: "Stage 3：声調＆末子音の基礎",
+    desc: "同じ音で声調違いの聞き分け＋よく使う末子音パターン",
+    questions: [
+      { type:"choice", label:"🎵 声調聞き分け", prompt:"「来る（マー・平声）」はどれ？", audio:"มา", kana:"マー（平坦）", answer:"มา",
+        options:[{t:"มา",c:"low"},{t:"ม้า",c:"low"},{t:"หมา",c:"high"}], note:"มา（平声）＝来る。ม้า（高声）＝馬、หมา（上声）＝犬。" },
+      { type:"choice", label:"🎵 声調聞き分け", prompt:"「馬（マー・高声）」はどれ？", audio:"ม้า", kana:"マー（高く）", answer:"ม้า",
+        options:[{t:"มา",c:"low"},{t:"ม้า",c:"low"},{t:"หมา",c:"high"}], note:"低子音＋マイトー（้）は高い声調になります。" },
+      { type:"choice", label:"🎵 声調聞き分け", prompt:"「犬（マー・上声）」はどれ？", audio:"หมา", kana:"マー（下げて上げる）", answer:"หมา",
+        options:[{t:"มา",c:"low"},{t:"ม้า",c:"low"},{t:"หมา",c:"high"}], note:"先頭の ห は読まずに後ろの ม を高子音化します。" },
+      { type:"choice", label:"🎵 声調聞き分け", prompt:"「近い（グライ・下声）」はどれ？", audio:"ใกล้", kana:"グライ（下げて落とす）", answer:"ใกล้",
+        options:[{t:"ใกล้",c:"mid"},{t:"ไกล",c:"mid"}], note:"ใกล้（近い）にはマイトー ้ が付きます。ไกล（遠い）は平声。" },
+      { type:"choice", label:"🎵 声調聞き分け", prompt:"「遠い（グライ・平声）」はどれ？", audio:"ไกล", kana:"グライ（平坦）", answer:"ไกล",
+        options:[{t:"ใกล้",c:"mid"},{t:"ไกล",c:"mid"}], note:"ไกล（遠い）は声調記号なしの平坦な音。" },
+      { type:"choice", label:"🔤 末子音", prompt:"「食べる（ギン）」はどれ？", audio:"กิน", kana:"ギン", answer:"กิน",
+        options:[{t:"กิน",c:"mid"},{t:"กิ่ง",c:"mid"},{t:"เก็บ",c:"mid"}], note:"ก + ิ + น = กิน（食べる）。น が末子音 -n。" },
+      { type:"choice", label:"🔤 末子音", prompt:"「家（バーン）」はどれ？", audio:"บ้าน", kana:"バーン", answer:"บ้าน",
+        options:[{t:"บ้าน",c:"mid"},{t:"บาง",c:"mid"},{t:"บาท",c:"mid"}], note:"บ + ้ + า + น = บ้าน（家）。" },
+      { type:"choice", label:"🔤 末子音", prompt:"「水（ナーム）」はどれ？", audio:"น้ำ", kana:"ナーム", answer:"น้ำ",
+        options:[{t:"น้ำ",c:"low"},{t:"นม",c:"low"},{t:"นั่ง",c:"low"}], note:"น + ้ + ำ = น้ำ（水）。" },
+      { type:"choice", label:"🔤 末子音", prompt:"「良い（ディー）」はどれ？", audio:"ดี", kana:"ディー", answer:"ดี",
+        options:[{t:"ดี",c:"mid"},{t:"ดู",c:"mid"},{t:"ดื่ม",c:"mid"}], note:"ด + ี = ดี（良い）。" },
+      { type:"choice", label:"🔤 末子音", prompt:"「見る（ドゥー）」はどれ？", audio:"ดู", kana:"ドゥー", answer:"ดู",
+        options:[{t:"ดี",c:"mid"},{t:"ดู",c:"mid"},{t:"เดิน",c:"mid"}], note:"ด + ู = ดู（見る）。" }
+    ]
+  },
+  {
+    id: 4, period: "3〜4月", name: "Stage 4：タイ検4級 必須単語",
+    desc: "タイ文字を読んで意味を選ぶリーディング基礎ドリル",
+    questions: [
+      { type:"read", label:"📖 単語リーディング", prompt:"この単語の意味は？", thai:"ไป", audio:"ไป", kana:"パイ", answer:"行く", options:["行く","来る","食べる","寝る"], note:"ไป（パイ）＝行く" },
+      { type:"read", label:"📖 単語リーディング", prompt:"この単語の意味は？", thai:"อร่อย", audio:"อร่อย", kana:"アロイ", answer:"おいしい", options:["おいしい","辛い","高い","安い"], note:"อร่อย（アロイ）＝おいしい" },
+      { type:"read", label:"📖 単語リーディング", prompt:"この単語の意味は？", thai:"แพง", audio:"แพง", kana:"ペーン", answer:"（値段が）高い", options:["（値段が）高い","安い","大きい","小さい"], note:"แพง（ペーン）＝高い。反対は ถูก（安い）。" },
+      { type:"read", label:"📖 単語リーディング", prompt:"この単語の意味は？", thai:"ร้อน", audio:"ร้อน", kana:"ローン", answer:"暑い・熱い", options:["暑い・熱い","寒い","涼しい","痛い"], note:"ร้อน（ローン）＝暑い・熱い" },
+      { type:"read", label:"📖 単語リーディング", prompt:"この単語の意味は？", thai:"วันนี้", audio:"วันนี้", kana:"ワンニー", answer:"今日", options:["今日","明日","昨日","毎日"], note:"วัน（日）＋ นี้（この）＝ 今日" },
+      { type:"read", label:"📖 単語リーディング", prompt:"この単語の意味は？", thai:"พรุ่งนี้", audio:"พรุ่งนี้", kana:"プルンニー", answer:"明日", options:["今日","明日","昨日","来週"], note:"พรุ่งนี้（プルンニー）＝明日" },
+      { type:"read", label:"📖 単語リーディング", prompt:"この単語の意味は？", thai:"ชอบ", audio:"ชอบ", kana:"チョープ", answer:"好き", options:["好き","欲しい","知っている","できる"], note:"ชอบ（チョープ）＝好き" },
+      { type:"read", label:"📖 単語リーディング", prompt:"この単語の意味は？", thai:"ซื้อ", audio:"ซื้อ", kana:"スー", answer:"買う", options:["買う","売る","読む","書く"], note:"ซื้อ（スー）＝買う" },
+      { type:"read", label:"📖 単語リーディング", prompt:"この単語の意味は？", thai:"ทำงาน", audio:"ทำงาน", kana:"タムガーン", answer:"仕事をする", options:["仕事をする","勉強する","遊ぶ","休む"], note:"ทำ（する）＋ งาน（仕事）＝ 仕事をする" },
+      { type:"read", label:"📖 単語リーディング", prompt:"この単語の意味は？", thai:"ขอบคุณ", audio:"ขอบคุณ", kana:"コープクン", answer:"ありがとう", options:["ありがとう","すみません","さようなら","どういたしまして"], note:"ขอบคุณ（コープクン）＝ありがとう" }
+    ]
+  },
+  {
+    id: 5, period: "4〜5月", name: "Stage 5：基本文法＆語順パズル",
+    desc: "否定・疑問・過去・進行などタイ検4級の必須語順をタップで組み立て",
+    questions: [
+      { type:"puzzle", label:"🧩 語順パズル", prompt:"「おいしくない」を並べ替えよう", audio:"ไม่อร่อย", kana:"マイ アロイ", answer:["ไม่","อร่อย"], pool:["ไม่","อร่อย","มาก"], note:"否定の ไม่ は動詞・形容詞の「前」に置きます。" },
+      { type:"puzzle", label:"🧩 語順パズル", prompt:"「おいしいですか？」を並べ替えよう", audio:"อร่อยไหม", kana:"アロイ マイ", answer:["อร่อย","ไหม"], pool:["อร่อย","ไหม","ไม่"], note:"疑問の ไหม は文の「一番最後」に置きます。" },
+      { type:"puzzle", label:"🧩 語順パズル", prompt:"「私はタイ語を勉強します」", audio:"ผมเรียนภาษาไทย", kana:"ポム リアン パーサータイ", answer:["ผม","เรียน","ภาษาไทย"], pool:["ผม","เรียน","ภาษาไทย"], note:"主語(ผม)＋動詞(เรียน)＋目的語(ภาษาไทย)の語順。" },
+      { type:"puzzle", label:"🧩 語順パズル", prompt:"「もう食べました（過去・完了）」", audio:"กินแล้ว", kana:"ギン レーオ", answer:["กิน","แล้ว"], pool:["กิน","แล้ว","กำลัง"], note:"完了の แล้ว は文末に置きます。" },
+      { type:"puzzle", label:"🧩 語順パズル", prompt:"「今食べています（進行形）」", audio:"กำลังกิน", kana:"ガムラン ギン", answer:["กำลัง","กิน"], pool:["กำลัง","กิน","แล้ว"], note:"進行の กำลัง は動詞の「前」に置きます。" },
+      { type:"puzzle", label:"🧩 語順パズル", prompt:"「タイ料理が好きです」", audio:"ชอบอาหารไทย", kana:"チョープ アーハーンタイ", answer:["ชอบ","อาหาร","ไทย"], pool:["ชอบ","อาหาร","ไทย"], note:"修飾語（タイの）は名詞（料理）の「後ろ」に置きます。" },
+      { type:"puzzle", label:"🧩 語順パズル", prompt:"「とても暑いです」", audio:"ร้อนมาก", kana:"ローン マーク", answer:["ร้อน","มาก"], pool:["ร้อน","มาก","ไม่"], note:"程度を表す มาก（とても）は形容詞の「後ろ」に置きます。" },
+      { type:"puzzle", label:"🧩 語順パズル", prompt:"「バンコクに行きたい」", audio:"อยากไปกรุงเทพฯ", kana:"ヤーク パイ クルンテープ", answer:["อยาก","ไป","กรุงเทพฯ"], pool:["อยาก","ไป","กรุงเทพฯ"], note:"อยาก（〜したい）は動詞の「前」に置きます。" },
+      { type:"puzzle", label:"🧩 語順パズル", prompt:"「コーヒーを2杯」", audio:"กาแฟสองแก้ว", kana:"ガーフェー ソーン ゲーオ", answer:["กาแฟ","สอง","แก้ว"], pool:["กาแฟ","สอง","แก้ว"], note:"名詞＋数字＋類別詞（แก้ว＝杯）の語順。" },
+      { type:"puzzle", label:"🧩 語順パズル", prompt:"「トイレはどこですか？」", audio:"ห้องน้ำอยู่ที่ไหน", kana:"ホンナーム ユー ティーナイ", answer:["ห้องน้ำ","อยู่","ที่ไหน"], pool:["ห้องน้ำ","อยู่","ที่ไหน"], note:"場所＋อยู่（ある）＋ที่ไหน（どこ）は超頻出！" }
+    ]
+  },
+  {
+    id: 6, period: "5〜6月", name: "Stage 6：短文リーディング実践",
+    desc: "スペースなしのタイ語短文に挑戦！分からなければ「区切り表示」で補助",
+    questions: [
+      { type:"read", label:"📰 短文リーディング", prompt:"この文の意味は？", thai:"วันนี้ผมไปทำงาน", audio:"วันนี้ผมไปทำงาน", kana:"ワンニー ポム パイ タムガーン",
+        seg:"วันนี้ | ผม | ไป | ทำงาน（今日 / 私 / 行く / 仕事をする）", answer:"今日、私は仕事に行きます",
+        options:["今日、私は仕事に行きます","明日、私は家に帰ります","昨日、私は友達と会いました","今日、私は休みます"], note:"スペースがなくても วันนี้(今日)＋ผม(私)＋ไป(行く)＋ทำงาน(仕事) と区切れます。" },
+      { type:"read", label:"📰 短文リーディング", prompt:"この文の意味は？", thai:"อาหารนี้อร่อยมาก", audio:"อาหารนี้อร่อยมาก", kana:"アーハーン ニー アロイ マーク",
+        seg:"อาหาร | นี้ | อร่อย | มาก（料理 / この / おいしい / とても）", answer:"この料理はとてもおいしい",
+        options:["この料理はとてもおいしい","この料理はとても辛い","あの店は値段が高い","この水は冷たい"], note:"นี้（この）は名詞の後ろ、มาก（とても）は形容詞の後ろ。" },
+      { type:"read", label:"📰 短文リーディング", prompt:"この文の意味は？", thai:"คุณกินข้าวแล้วหรือยัง", audio:"คุณกินข้าวแล้วหรือยัง", kana:"クン ギン カーオ レーオ ルーヤン",
+        seg:"คุณ | กินข้าว | แล้ว | หรือยัง（あなた / ご飯を食べる / もう / それともまだ）", answer:"もうご飯を食べましたか？",
+        options:["もうご飯を食べましたか？","何を食べたいですか？","これからご飯を食べます","ご飯はもういりません"], note:"แล้วหรือยัง（もう〜しましたか？）はタイ検4級の定番表現！" },
+      { type:"read", label:"📰 短文リーディング", prompt:"この文の意味は？", thai:"พรุ่งนี้จะไปซื้อของ", audio:"พรุ่งนี้จะไปซื้อของ", kana:"プルンニー ジャ パイ スー コーン",
+        seg:"พรุ่งนี้ | จะ | ไป | ซื้อของ（明日 / 〜するつもり / 行く / 買い物をする）", answer:"明日、買い物に行くつもりです",
+        options:["明日、買い物に行くつもりです","昨日、買い物をしました","今日、友達が来ます","明日、タイへ帰ります"], note:"จะ（未来・意志）＋ไปซื้อของ（買い物に行く）。" },
+      { type:"read", label:"📰 短文リーディング", prompt:"この文の意味は？", thai:"ผมพูดภาษาไทยได้นิดหน่อย", audio:"ผมพูดภาษาไทยได้นิดหน่อย", kana:"ポム プート パーサータイ ダイ ニッノイ",
+        seg:"ผม | พูด | ภาษาไทย | ได้ | นิดหน่อย（私 / 話す / タイ語 / できる / 少し）", answer:"私はタイ語が少し話せます",
+        options:["私はタイ語が少し話せます","私はタイ語が全く分かりません","私はタイ語の本を読みます","あなたはタイ語が上手ですね"], note:"動詞＋ได้（できる）＋นิดหน่อย（少し）。" },
+      { type:"read", label:"📰 短文リーディング", prompt:"この文の意味は？", thai:"อันนี้ราคาเท่าไหร่ครับ", audio:"อันนี้ราคาเท่าไหร่ครับ", kana:"アンニー ラーカー タオライ クラップ",
+        seg:"อันนี้ | ราคา | เท่าไหร่ | ครับ（これ / 値段 / いくら / です）", answer:"これはいくらですか？",
+        options:["これはいくらですか？","これは何ですか？","もう少し安くできますか？","これをください"], note:"ราคา（値段）＋เท่าไหร่（いくら）。" },
+      { type:"read", label:"📰 短文リーディング", prompt:"この文の意味は？", thai:"บ้านอยู่ใกล้สถานีรถไฟ", audio:"บ้านอยู่ใกล้สถานีรถไฟ", kana:"バーン ユー グライ サターニー ロットファイ",
+        seg:"บ้าน | อยู่ | ใกล้ | สถานีรถไฟ（家 / ある / 近い / 駅）", answer:"家は駅の近くにあります",
+        options:["家は駅の近くにあります","家は駅から遠いです","駅まで電車で行きます","学校は家の隣です"], note:"อยู่ใกล้（〜の近くにある）＋สถานีรถไฟ（駅）。" },
+      { type:"read", label:"📰 短文リーディング", prompt:"この文の意味は？", thai:"ช่วยพูดช้าๆหน่อยครับ", audio:"ช่วยพูดช้าๆหน่อยครับ", kana:"チュアイ プート チャーチャー ノイ クラップ",
+        seg:"ช่วย | พูด | ช้าๆ | หน่อย | ครับ（〜してください / 話す / ゆっくり / ちょっと / です）", answer:"もう少しゆっくり話してください",
+        options:["もう少しゆっくり話してください","もう一度書いてください","大きな声で話してください","ここで待っていてください"], note:"ช้าๆ（ゆっくり）の ๆ は前の語を繰り返す記号です。" },
+      { type:"read", label:"📰 短文リーディング", prompt:"この文の意味は？", thai:"ขอโทษครับห้องน้ำอยู่ที่ไหน", audio:"ขอโทษครับห้องน้ำอยู่ที่ไหน", kana:"コートート クラップ ホンナーム ユー ティーナイ",
+        seg:"ขอโทษครับ | ห้องน้ำ | อยู่ | ที่ไหน（すみません / トイレ / ある / どこ）", answer:"すみません、トイレはどこですか？",
+        options:["すみません、トイレはどこですか？","すみません、今何時ですか？","ありがとう、また来ます","すみません、メニューをください"], note:"ขอโทษ（すみません）＋ห้องน้ำอยู่ที่ไหน（トイレはどこ？）。" },
+      { type:"read", label:"📰 短文リーディング", prompt:"この文の意味は？", thai:"ปีหน้าอยากไปเที่ยวไทย", audio:"ปีหน้าอยากไปเที่ยวไทย", kana:"ピーナー ヤーク パイ ティアオ タイ",
+        seg:"ปีหน้า | อยาก | ไปเที่ยว | ไทย（来年 / 〜したい / 旅行に行く / タイ）", answer:"来年、タイへ旅行に行きたいです",
+        options:["来年、タイへ旅行に行きたいです","去年、タイへ旅行に行きました","来月、タイに住みます","毎年、タイへ行きます"], note:"ปีหน้า（来年）＋อยากไปเที่ยว（遊び・旅行に行きたい）。" }
+    ]
+  }
+];
+
+let mode = 'commute';
+let clearedStages = [];
+try { clearedStages = JSON.parse(localStorage.getItem('thai_kumon_cleared') || '[]'); } catch(e) {}
+
+let currentStage = null;
+let queue = [];
+let currentQ = null;
+let retryCount = 0;
+let startTime = 0;
+let answered = false;
+let puzzleSelected = [];
+let thaiVoice = null;
+
+function initVoices() {
+  try {
+    if (!('speechSynthesis' in window)) return showAudioWarn();
+    const list = window.speechSynthesis.getVoices() || [];
+    thaiVoice = list.find(v => (v.lang || '').toLowerCase().startsWith('th')) || null;
+    if (list.length > 0 && !thaiVoice) showAudioWarn();
+    else hideAudioWarn();
+  } catch(e) { showAudioWarn(); }
+}
+function showAudioWarn() {
+  const d = document.getElementById('warn-dot');
+  const b = document.getElementById('audio-warn-bar');
+  if (d) d.style.display = 'flex';
+  if (b) b.classList.remove('hidden');
+}
+function hideAudioWarn() {
+  const d = document.getElementById('warn-dot');
+  const b = document.getElementById('audio-warn-bar');
+  if (d) d.style.display = 'none';
+  if (b) b.classList.add('hidden');
+}
+try {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.onvoiceschanged = initVoices;
+    initVoices();
+  }
+} catch(e) {}
+
+function speakThai(text, rate = 0.9) {
+  try {
+    if (!('speechSynthesis' in window)) { showAudioWarn(); return; }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'th-TH';
+    u.rate = rate;
+    if (thaiVoice) u.voice = thaiVoice;
+    u.onerror = () => showAudioWarn();
+    window.speechSynthesis.speak(u);
+  } catch(e) { showAudioWarn(); }
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('btn-mode-commute').classList.toggle('active', m === 'commute');
+  document.getElementById('btn-mode-home').classList.toggle('active', m === 'home');
+  renderModeDesc();
+}
+function renderModeDesc() {
+  const el = document.getElementById('mode-desc');
+  if (!el) return;
+  el.innerHTML = mode === 'commute'
+    ? '<span class="mode-icon">🚃</span><div><strong>移動モード（声なし・片手操作）</strong><br>電車内でもOK！リスニングとタップ・組み立てだけで1セット10問を反復します。</div>'
+    : '<span class="mode-icon">🏠</span><div><strong>おうちモード（発音チェック付き）</strong><br>正解後に声に出してマイク判定！インプットとアウトプットを同時に定着させます。</div>';
+}
+
+function renderHome() {
+  renderModeDesc();
+  const pct = Math.round((clearedStages.length / STAGES.length) * 100);
+  document.getElementById('progress-label').textContent = `${clearedStages.length} / ${STAGES.length} クリア`;
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  const list = document.getElementById('stage-list');
+  list.innerHTML = '';
+  STAGES.forEach(s => {
+    const isCleared = clearedStages.includes(s.id);
+    const btn = document.createElement('button');
+    btn.className = 'stage-card' + (isCleared ? ' cleared' : '');
+    btn.onclick = () => startStage(s.id);
+    btn.innerHTML = `
+      <div class="stage-top">
+        <span class="stage-badge">全10問</span>
+        <span class="stage-period">目安：${s.period}</span>
+      </div>
+      <div class="stage-name">${s.name}</div>
+      <div class="stage-desc">${s.desc}</div>
+      ${isCleared ? '<div class="stage-stamp">💮 100点クリア済み</div>' : ''}
+    `;
+    list.appendChild(btn);
+  });
+}
+
+function goHome() {
+  try { window.speechSynthesis.cancel(); } catch(e) {}
+  document.getElementById('view-home').classList.remove('hidden');
+  document.getElementById('view-quiz').classList.add('hidden');
+  document.getElementById('view-result').classList.add('hidden');
+  document.getElementById('btn-back').classList.add('hidden');
+  renderHome();
+}
+
+function startStage(id) {
+  currentStage = STAGES.find(s => s.id === id);
+  queue = currentStage.questions.map((q, i) => ({ ...q, _idx: i, _isRetry: false }));
+  retryCount = 0;
+  startTime = Date.now();
+  document.getElementById('view-home').classList.add('hidden');
+  document.getElementById('view-result').classList.add('hidden');
+  document.getElementById('view-quiz').classList.remove('hidden');
+  document.getElementById('btn-back').classList.remove('hidden');
+  loadQuestion();
+}
+
+function loadQuestion() {
+  if (queue.length === 0) return showResult();
+  currentQ = queue.shift();
+  answered = false;
+  puzzleSelected = [];
+
+  document.getElementById('quiz-stage-label').textContent = currentStage.name;
+  document.getElementById('quiz-count-label').innerHTML = currentQ._isRetry
+    ? `<span class="retry-badge">直し問題（残り${queue.length + 1}問）</span>`
+    : `残り ${queue.length + 1} 問`;
+
+  document.getElementById('q-type').textContent = currentQ.label;
+  document.getElementById('q-prompt').textContent = currentQ.prompt;
+
+  const thaiBig = document.getElementById('q-thai-big');
+  if (currentQ.thai) {
+    thaiBig.textContent = currentQ.thai;
+    thaiBig.classList.remove('hidden');
+  } else {
+    thaiBig.classList.add('hidden');
+  }
+
+  document.getElementById('hint-text').textContent = currentQ.kana || '';
+  document.getElementById('hint-text').classList.add('hidden');
+
+  const btnSeg = document.getElementById('btn-seg');
+  const segBox = document.getElementById('seg-box');
+  segBox.classList.add('hidden');
+  if (currentQ.seg) {
+    btnSeg.classList.remove('hidden');
+    segBox.innerHTML = `<div class="seg-thai thai">${currentQ.seg.split('（')[0]}</div><div>（${currentQ.seg.split('（')[1] || ''}</div>`;
+  } else {
+    btnSeg.classList.add('hidden');
+  }
+
+  document.getElementById('feedback').classList.add('hidden');
+  document.getElementById('speak-box').classList.add('hidden');
+  document.getElementById('next-box').classList.add('hidden');
+
+  renderAnswerArea();
+  playCurrent(0.9);
+}
+
+function playCurrent(rate) {
+  if (currentQ && currentQ.audio) speakThai(currentQ.audio, rate);
+}
+function toggleHint() {
+  document.getElementById('hint-text').classList.toggle('hidden');
+}
+function toggleSeg() {
+  document.getElementById('seg-box').classList.toggle('hidden');
+}
+
+function renderAnswerArea() {
+  const area = document.getElementById('answer-area');
+  area.innerHTML = '';
+
+  if (currentQ.type === 'choice' || currentQ.type === 'read') {
+    const grid = document.createElement('div');
+    grid.className = 'options-grid' + (currentQ.type === 'read' ? ' single-col' : '');
+    const opts = [...currentQ.options].sort(() => Math.random() - 0.5);
+    opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      const val = typeof opt === 'string' ? opt : opt.t;
+      if (typeof opt === 'string') {
+        btn.innerHTML = `<span class="opt-text">${opt}</span>`;
+      } else {
+        const clsMap = { mid:'cls-mid', high:'cls-high', low:'cls-low' };
+        const tagMap = { mid:'<span class="cls-tag tag-mid">中子音</span>', high:'<span class="cls-tag tag-high">高子音</span>', low:'<span class="cls-tag tag-low">低子音</span>' };
+        btn.innerHTML = `<span class="opt-thai thai ${clsMap[opt.c] || ''}">${opt.t}</span>${tagMap[opt.c] || ''}`;
+      }
+      btn.onclick = () => checkChoice(val, btn);
+      grid.appendChild(btn);
+    });
+    area.appendChild(grid);
+  } else if (currentQ.type === 'puzzle') {
+    const slots = document.createElement('div');
+    slots.id = 'puzzle-slots';
+    slots.className = 'puzzle-slots thai';
+    slots.innerHTML = '<span style="font-size:12px;color:#94a3b8;">下のパーツを順番にタップ</span>';
+
+    const pool = document.createElement('div');
+    pool.id = 'puzzle-pool';
+    pool.className = 'puzzle-pool';
+    const shuffled = [...currentQ.pool].sort(() => Math.random() - 0.5);
+    shuffled.forEach((item, idx) => {
+      const chip = document.createElement('button');
+      chip.className = 'chip thai';
+      chip.textContent = item;
+      chip.dataset.idx = idx;
+      chip.onclick = () => {
+        if (answered) return;
+        puzzleSelected.push({ text: item, idx });
+        chip.classList.add('used');
+        updatePuzzleSlots();
+      };
+      pool.appendChild(chip);
+    });
+
+    const actions = document.createElement('div');
+    actions.className = 'puzzle-actions';
+    actions.innerHTML = `
+      <button class="btn-sub" onclick="resetPuzzle()">やり直す</button>
+      <button class="btn-primary" style="flex:1;" onclick="checkPuzzle()">これで決定！</button>
+    `;
+    area.appendChild(slots);
+    area.appendChild(pool);
+    area.appendChild(actions);
+  }
+}
+
+function updatePuzzleSlots() {
+  const slots = document.getElementById('puzzle-slots');
+  if (!slots) return;
+  if (puzzleSelected.length === 0) {
+    slots.innerHTML = '<span style="font-size:12px;color:#94a3b8;">下のパーツを順番にタップ</span>';
+    return;
+  }
+  slots.innerHTML = puzzleSelected.map(s => `<span style="font-size:28px;padding:2px 6px;background:#fff;border-radius:8px;border:1px solid #cbd5e1;">${s.text}</span>`).join('');
+}
+function resetPuzzle() {
+  if (answered) return;
+  puzzleSelected = [];
+  document.querySelectorAll('#puzzle-pool .chip').forEach(c => c.classList.remove('used'));
+  updatePuzzleSlots();
+}
+
+function checkChoice(val, btn) {
+  if (answered) return;
+  answered = true;
+  const ok = val === currentQ.answer;
+  btn.classList.add(ok ? 'correct' : 'wrong');
+  handleResult(ok);
+}
+function checkPuzzle() {
+  if (answered || puzzleSelected.length === 0) return;
+  answered = true;
+  const userAns = puzzleSelected.map(s => s.text).join('');
+  const correctAns = currentQ.answer.join('');
+  handleResult(userAns === correctAns);
+}
+
+function handleResult(ok) {
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback ' + (ok ? 'ok' : 'ng');
+  const ansDisplay = Array.isArray(currentQ.answer) ? currentQ.answer.join('') : currentQ.answer;
+  fb.innerHTML = `
+    <div class="fb-title">${ok ? '⭕ 正解！' : '❌ おしい！（最後に「直し」で再出題）'}</div>
+    <div class="fb-thai thai">${currentQ.audio || ansDisplay}</div>
+    <div class="fb-desc">${currentQ.note || ''}</div>
+  `;
+  fb.classList.remove('hidden');
+
+  if (!ok) {
+    retryCount++;
+    queue.push({ ...currentQ, _isRetry: true });
+    document.getElementById('next-box').classList.remove('hidden');
+  } else if (mode === 'home') {
+    document.getElementById('speak-target').textContent = currentQ.audio;
+    document.getElementById('speak-kana').textContent = currentQ.kana || '';
+    document.getElementById('speak-status').textContent = 'マイクを押して発音してみましょう';
+    document.getElementById('speak-box').classList.remove('hidden');
+  } else {
+    document.getElementById('next-box').classList.remove('hidden');
+  }
+}
+
+function startSpeak() {
+  const status = document.getElementById('speak-status');
+  const btn = document.getElementById('btn-mic');
+  try {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      status.textContent = 'このブラウザは音声認識非対応です。声に出したら下のボタンで進んでOK！';
+      return;
+    }
+    const rec = new SR();
+    rec.lang = 'th-TH';
+    rec.interimResults = false;
+    btn.classList.add('listening');
+    status.textContent = '🎤 聴き取り中… 声に出してください';
+    rec.onresult = (e) => {
+      const said = e.results[0][0].transcript;
+      status.innerHTML = `認識結果：<strong class="thai">${said}</strong> 👍 ナイスアウトプット！`;
+    };
+    rec.onerror = () => {
+      status.textContent = 'うまく聴き取れませんでした。声に出したら下のボタンで進んでOK！';
+    };
+    rec.onend = () => btn.classList.remove('listening');
+    rec.start();
+  } catch(e) {
+    btn.classList.remove('listening');
+    status.textContent = 'マイクを起動できませんでした。声に出したら下のボタンで進んでOK！';
+  }
+}
+
+function nextQuestion() { loadQuestion(); }
+
+function showResult() {
+  const sec = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+  if (!clearedStages.includes(currentStage.id)) {
+    clearedStages.push(currentStage.id);
+    try { localStorage.setItem('thai_kumon_cleared', JSON.stringify(clearedStages)); } catch(e) {}
+  }
+  document.getElementById('view-quiz').classList.add('hidden');
+  document.getElementById('view-result').classList.remove('hidden');
+  document.getElementById('result-stats').textContent = `クリアタイム：${sec}秒 ／ 直し回数：${retryCount}回`;
+}
+
+/* 音声診断 */
+function openDiag() { document.getElementById('modal-diag').classList.remove('hidden'); }
+function closeDiag() { document.getElementById('modal-diag').classList.add('hidden'); }
+function testBeep() {
+  const res = document.getElementById('diag-res');
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AC();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = 880;
+    gain.gain.value = 0.15;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.15);
+    res.textContent = '✅ 効果音（ピッ）を鳴らしました！聞こえなければ端末の消音モード・音量を確認してください。';
+  } catch(e) {
+    res.textContent = '❌ 効果音の再生に失敗しました。';
+  }
+}
+function testThaiVoice() {
+  const res = document.getElementById('diag-res');
+  try {
+    if (!('speechSynthesis' in window)) {
+      res.textContent = '❌ このブラウザは読み上げ機能に非対応です。';
+      return;
+    }
+    const voices = (window.speechSynthesis.getVoices() || []).filter(v => (v.lang || '').toLowerCase().startsWith('th'));
+    res.textContent = `タイ語音声の検出数：${voices.length}件。テスト再生中…`;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance('สวัสดีครับ');
+    u.lang = 'th-TH';
+    if (voices[0]) u.voice = voices[0];
+    let started = false;
+    u.onstart = () => { started = true; res.textContent = `✅ タイ語音声が正常に再生されました！（検出：${voices.length}件）`; hideAudioWarn(); };
+    u.onerror = (e) => { res.textContent = `❌ 再生エラー（${e.error || '不明'}）。端末にタイ語音声が入っていない可能性があります。`; };
+    window.speechSynthesis.speak(u);
+    setTimeout(() => {
+      if (!started) res.textContent = `⚠️ 1.5秒経っても再生が始まりませんでした（検出：${voices.length}件）。下のOS別手順でタイ語音声を追加してみてください。`;
+    }, 1500);
+  } catch(e) {
+    res.textContent = '❌ 音声テスト中にエラーが発生しました。';
+  }
+}
+
+renderHome();
+</script>
+</body>
+</html>
